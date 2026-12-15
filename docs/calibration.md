@@ -9,10 +9,10 @@ The [distance experiment](distance.md) assumes we know the true bit-flip probabi
 For each qubit draw an independent $U_i$ uniformly between −1 and 1. For a given bound $b$, supply the decoder with
 
 $$
-\\hat p_i=p_i(1+bU_i).
+\hat p_i=p_i(1+bU_i).
 $$
 
-For instance, with $b=0.50$, a qubit with a 10% flip probability can be assigned any value between 5% and 15%. The standard deviation of the relative error is $b/\\sqrt{3}$. The mean of the estimates is correct in expectation but can differ from 12% for an individual calibration. We do not rescale the estimates.
+For instance, with $b=0.50$, a qubit with a 10% flip probability can be assigned any value between 5% and 15%. The standard deviation of the relative error is $b/\sqrt{3}$. The mean of the estimates is correct in expectation but can differ from 12% for an individual calibration. We do not rescale the estimates.
 
 The bounds run from 0 to 0.95 in steps of 0.05, followed by 0.99. Each profile has 128 independent calibration vectors. Reusing the same vectors across bounds allows us to examine the effect of increasing the error along the same directions. The generator is NumPy default_rng seeded with [20261216, d, round(100 CV)] for each group. The 300 profile groups per cell are independent. For CV zero we use 300 independent batches of estimates for the same uniform profile.
 
@@ -23,13 +23,13 @@ These are relative errors. With true rates below 0.30, estimates remain strictly
 Let $a$ denote the lower-weight member of a complementary pair, and let $A=P_p(a)$ and $B=P_p(1-a)$ be the two true pattern probabilities. The difference in estimated costs between the higher- and lower-weight candidates is
 
 $$
-M=\\sum_i(1-2a_i)\\log\\frac{1-\\hat p_i}{\\hat p_i}.
+M=\sum_i(1-2a_i)\log\frac{1-\hat p_i}{\hat p_i}.
 $$
 
 Majority fails on the second pattern, with contribution $B$. For negative $M$ the decoder selects the second pattern and fails on the first. At a tie the code keeps the majority decision. Summing over all pairs gives
 
 $$
-P_L(p,\\hat p)=\\sum_a \\left[B+(A-B)\\mathbf{1}_{M<0}\\right].
+P_L(p,\hat p)=\sum_a \left[B+(A-B)\mathbf{1}_{M<0}\right].
 $$
 
 When the calibration is exact, each contribution equals the smaller of the two probabilities. This provides a lower bound on the failure rate of any decoder using the same syndrome. Every conditional error rate is enumerated exactly. Only the profiles and calibrations are sampled.
@@ -42,7 +42,7 @@ When the calibration is exact, each contribution equals the smaller of the two p
 - **majority, aware** give average logical error probabilities. All probabilities and changes are fractions.
 - **reduction** equals one minus the ratio of these averages. A negative value means that the estimated rates increased the average logical error compared with majority.
 - **better, worse** count the fractions of combinations that lower or raise the logical error relative to majority by more than one part in ten billion. The remaining fraction ties within that tolerance.
-- **se** is the paired standard error of the reduction. Average the 128 calibrated failure rates within profile $j$ to get $Y_j$, and write its majority rate as $X_j$. For $r=\\bar Y/\\bar X$, divide the sample standard deviation of $Y_j-rX_j$ by $\\sqrt{300}\\,\\bar X$. This keeps calibrations sharing a profile together.
+- **se** is the paired standard error of the reduction. Average the 128 calibrated failure rates within profile $j$ to get $Y_j$, and write its majority rate as $X_j$. For $r=\bar Y/\bar X$, divide the sample standard deviation of $Y_j-rX_j$ by $\sqrt{300}\,\bar X$. This keeps calibrations sharing a profile together.
 
 For distance 11 and CV 0.50 the reductions at bounds 0.80, 0.85 and 0.90 were 7.71%, −0.52% and −11.67%. The standard errors were 1.24, 1.34 and 1.47 percentage points respectively. The middle estimate is consistent with a tie. These results suggest a crossover between 0.80 and 0.90 under this model. They do not locate an exact threshold.
 

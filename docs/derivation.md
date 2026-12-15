@@ -1,16 +1,16 @@
 # Why would we correct two flips?
 
-Encode $a|0\\rangle+b|1\\rangle$ as $a|000\\rangle+b|111\\rangle$. Both terms have eigenvalue $+1$ under $Z_1Z_2$ and $Z_2Z_3$. An $X$ on one member of a pair anticommutes with its check, reversing the sign. Two flips reverse it twice. Writing $+1$ as 0 and $-1$ as 1 gives
+Encode $a|0\rangle+b|1\rangle$ as $a|000\rangle+b|111\rangle$. Both terms have eigenvalue $+1$ under $Z_1Z_2$ and $Z_2Z_3$. An $X$ on one member of a pair anticommutes with its check, reversing the sign. Two flips reverse it twice. Writing $+1$ as 0 and $-1$ as 1 gives
 
 $$
-s=(e_1\\oplus e_2, e_2\\oplus e_3).
+s=(e_1\oplus e_2, e_2\oplus e_3).
 $$
 
 We can therefore simulate a classical error vector for this noise model. The checks reveal nothing about $a$ or $b$. Here distance three refers to protection against bit flips. A single phase flip can still act as a logical $Z$.
 
 ## What do we know after measuring the syndrome?
 
-Pick $e_1=0$. Then $e_2=e_1\\oplus s_1$ and $e_3=e_2\\oplus s_2$. Choosing $e_1=1$ complements all three bits. This is why the loop in [decode](../decoder.py) starts with a zero. It doesn't assume qubit 1 is reliable.
+Pick $e_1=0$. Then $e_2=e_1\oplus s_1$ and $e_3=e_2\oplus s_2$. Choosing $e_1=1$ complements all three bits. This is why the loop in [decode](../decoder.py) starts with a zero. It doesn't assume qubit 1 is reliable.
 
 | Syndrome | Fewer flips | More flips | Likelihood choice at (1%, 15%, 20%) |
 |---|---|---|---|
@@ -19,20 +19,20 @@ Pick $e_1=0$. Then $e_2=e_1\\oplus s_1$ and $e_3=e_2\\oplus s_2$. Choosing $e_1=
 | 10 | 100 | 011 | 011 |
 | 11 | 010 | 101 | 010 |
 
-For correction $c$, the residual $e\\oplus c$ is either 000 or 111. The latter swaps the logical basis states. Merely checking that the syndrome vanished would count both outcomes as successes.
+For correction $c$, the residual $e\oplus c$ is either 000 or 111. The latter swaps the logical basis states. Merely checking that the syndrome vanished would count both outcomes as successes.
 
 ## How do we decide?
 
 Since the two candidates share a syndrome, conditioning on it divides both probabilities by the same number. Under independent flips,
 
 $$
-P(e)=\\prod_i p_i^{e_i}(1-p_i)^{1-e_i}.
+P(e)=\prod_i p_i^{e_i}(1-p_i)^{1-e_i}.
 $$
 
 Taking a negative logarithm gives
 
 $$
--\\log P(e)=-\\sum_i\\log(1-p_i)+\\sum_i e_i\\log\\frac{1-p_i}{p_i}.
+-\log P(e)=-\sum_i\log(1-p_i)+\sum_i e_i\log\frac{1-p_i}{p_i}.
 $$
 
 The first sum is identical for the pair. Minimize the second. If all rates are equal and below one half, every weight is the same positive number and we recover majority. The code keeps majority on a tie.

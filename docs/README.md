@@ -5,3 +5,5 @@ Start with the [syndrome table and derivation](derivation.md) to see why two fli
 See the [distance study](distance.md) for the randomized profiles and cross-checks through distance 11.
 
 See the [calibration study](calibration.md) for the effect of estimating each rate incorrectly.
+
+The [full grid](grid.md) gives the feasibility proof, sampling methods, uncertainty estimates and validation results.

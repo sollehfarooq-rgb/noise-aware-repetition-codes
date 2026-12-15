@@ -1,5 +1,7 @@
 # Benchmark outputs
 
+
+The [main grid and heatmaps](grid/README.md) use Gaussian-derived profiles. The following files cover the worked example and supplementary comparisons.
 Run `python benchmark.py` from the project root to regenerate these files. Both CSVs use probabilities between 0 and 1.
 
 - [sweep.csv](sweep.csv) gives exact logical error rates at 101 profiles.

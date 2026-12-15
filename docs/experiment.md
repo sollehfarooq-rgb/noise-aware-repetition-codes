@@ -25,7 +25,7 @@ With NumPy's default_rng seeded once at 20261215, draw 200,000 rows of three ind
 [Validation data](../results/validation.csv) includes exact probabilities, counts, estimates and 95% Wilson limits. For k failures in n shots, set $f=k/n$ and $z=1.95996398454$. The interval is
 
 $$
-\\frac{k+z^2/2 \\pm z\\sqrt{nf(1-f)+z^2/4}}{n+z^2}.
+\frac{k+z^2/2 \pm z\sqrt{nf(1-f)+z^2/4}}{n+z^2}.
 $$
 
 The two estimates are paired. Subtracting their separate interval endpoints would ignore that pairing. The headline improvement comes directly from enumeration and has no Monte Carlo sampling uncertainty.
