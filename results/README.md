@@ -7,3 +7,5 @@ Run `python benchmark.py` from the project root to regenerate these files. Both 
 - [comparison.pdf](comparison.pdf) and [comparison.png](comparison.png) plot the exact rates.
 
 Run `python distance.py` to regenerate [distance.csv](distance.csv) and [distance.png](distance.png). The [methods](../docs/distance.md) define the columns and uncertainty estimates.
+
+Run `python calibration.py` to regenerate [calibration.csv](calibration.csv) and [calibration.png](calibration.png). The [analysis](../docs/calibration.md) explains the error model and the paired uncertainties.
