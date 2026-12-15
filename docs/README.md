@@ -1,0 +1,3 @@
+# How the benchmark works
+
+Start with the [syndrome table and derivation](derivation.md) to see why two flips can be more likely than one. The [experiment log](experiment.md) explains how the rates were chosen, what the simulation checked and what happens when calibration is wrong.
