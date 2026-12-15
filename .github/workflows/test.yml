@@ -14,3 +14,18 @@ jobs:
       - run: python -m unittest -v
       - run: python benchmark.py
       - run: git diff --exit-code -- results/sweep.csv results/validation.csv
+      - name: Compare all 150 distance summaries with the independent calculation
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          node check.js > reference.csv
+          python distance.py --reference reference.csv
+          python - <<'PY'
+          import numpy as np
+          from subprocess import check_output
+          from io import BytesIO
+          saved = check_output(["git", "show", "HEAD:results/distance.csv"])
+          def read(source):
+              return np.loadtxt(source, delimiter=",", skiprows=1)
+          np.testing.assert_allclose(read("results/distance.csv"), read(BytesIO(saved)), rtol=1e-9, atol=1e-13)
+          PY
