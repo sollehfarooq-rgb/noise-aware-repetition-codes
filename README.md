@@ -1,4 +1,20 @@
-# Noise-aware decoding of a three-qubit repetition code
+# Noise-aware decoding of repetition codes
+
+How much does knowing the individual bit-flip rates help as the code gets longer? At a fixed 12% mean and coefficient of variation (CV) of 0.75, the relative reduction grew from 33.3% to 81.1% across the five lengths tested. The absolute drop in failure probability got smaller.
+
+![Logical error rates and relative reductions by distance](results/distance.png)
+
+| Bit-flip distance | Majority | Maximum likelihood | Relative reduction | Improved profiles |
+|---|---:|---:|---:|---:|
+| 3 | 3.0051% | 2.0047% | 33.3% | 177/300 |
+| 5 | 0.9465% | 0.4434% | 53.2% | 294/300 |
+| 7 | 0.3089% | 0.1105% | 64.2% | 300/300 |
+| 9 | 0.1038% | 0.02677% | 74.2% | 300/300 |
+| 11 | 0.03541% | 0.006709% | 81.1% | 300/300 |
+
+Each row averages 300 synthetic profiles at that mean and CV. All checks are ideal and the likelihood decoder knows the independent flip rates. The [full sweep](results/distance.csv) covers six means and five CVs. See the [sampling method, uncertainty and validation](docs/distance.md).
+
+## A three-qubit example
 
 If the syndrome is consistent with either one flip or two, why would we ever correct two?
 
@@ -35,9 +51,10 @@ Tested with Python 3.12. Run from this directory in a fresh environment.
 python -m pip install -r requirements.txt
 python -m unittest -v
 python benchmark.py
+python distance.py
 ```
 
-The script writes to [results](results/) and overwrites comparison.png, comparison.pdf and two CSV files. All probabilities in the CSVs are fractions.
+The distance script regenerates the table data and distance figure. The three-qubit script writes to [results](results/) and overwrites comparison.png, comparison.pdf and two CSV files. All probabilities in the CSVs are fractions.
 
 - **sweep.csv** enumerates all eight patterns at 101 equally spaced interpolation values t from 0 to 1. Rates are (0.12, 0.12, 0.12) + t × (−0.11, 0.03, 0.08). CV uses population standard deviation.
 - **validation.csv** checks t = 0, 0.5 and 1 with 200,000 shared trials per profile (NumPy seed 20261215). All six exact rates fall within their individual 95% Wilson intervals. These intervals describe sampling error for each decoder separately.
@@ -52,5 +69,3 @@ This synthetic example assumes known, independent rates. Reversing the calibrati
 - [Experiment log](docs/experiment.md) records the choices, simulation counts, checks and limitations.
 - [decoder.py](decoder.py) reconstructs corrections and sums exact probabilities. [benchmark.py](benchmark.py) generates the data. [figure.py](figure.py) plots the exact sweep.
 - [test_benchmark.py](test_benchmark.py) checks the implementation. The [GitHub workflow](.github/workflows/test.yml) runs the tests and compares both regenerated CSVs with the committed data.
-
-This version covers three qubits. The proposed study across odd lengths from 3 to 11 and randomized profiles is still open.

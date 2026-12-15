@@ -29,7 +29,7 @@ def plot(rows, path):
                        label=f"{cv:.2f}", color=color, marker="o", capsize=3)
     right.set_ylim(-4, 100)
     right.yaxis.set_major_formatter("{x:.0f}%")
-    right.legend(frameon=False, loc="lower right", ncol=2, fontsize=9)
+    right.legend(frameon=False, loc="upper left", ncol=2, fontsize=9)
     fig.text(.07, .047, "300 synthetic profiles per point. Bars show one standard error across profiles. Ideal checks and known rates.", fontsize=10)
     fig.savefig(path, dpi=150)
     plt.close(fig)
