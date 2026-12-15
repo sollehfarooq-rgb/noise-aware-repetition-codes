@@ -31,8 +31,9 @@ def decode(s, rates=None):
         return majority
 
     p = np.asarray(rates, dtype=float)
-    if p.shape != (d,) or not np.all((0 < p) & (p < 0.5)):
-        raise ValueError("Supply one rate strictly between 0 and 0.5 per qubit")
+    # A bad calibration can put the estimated rate above 50%.
+    if p.shape != (d,) or not np.all((0 < p) & (p < 1)):
+        raise ValueError("Supply one rate strictly between 0 and 1 per qubit")
 
     weights = np.log((1 - p) / p)
     other = 1 - majority
