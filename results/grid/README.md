@@ -18,6 +18,6 @@ Each length has 2,450 rows ordered by increasing mean and then CV. The 12 signif
 
 For identical profiles the SD and SE are reported as zero. Relative differences below 1e-13 are treated as arithmetic roundoff. The main tables contain summaries. The deterministic cell generator reproduces the underlying profiles from the cell indices.
 
-- [convergence.csv](convergence.csv) uses the same metrics for nested samples.
+- [convergence.csv](convergence.csv) uses the same metrics for nested samples. The [spread figure](spread.png) uses the 10,000-profile rows at a mean of 12% and CV of 0.75.
 - [trials.csv](trials.csv) records physical probabilities in the space-separated p column, the decoder, shot count, failure count, exact rate, simulated estimate and pointwise 95% Wilson limits.
 - [samplers.csv](samplers.csv) gives two-sample empirical CDF distances for the smallest and largest physical rates and the noise-aware logical error rate.

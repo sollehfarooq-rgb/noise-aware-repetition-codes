@@ -4,3 +4,6 @@ __pycache__/
 .DS_Store
 
 reference.csv
+results/calibration.pdf
+results/distance.pdf
+results/grid/*.pdf

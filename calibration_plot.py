@@ -1,33 +1,30 @@
-"""Compare the same relative miscalibration at two levels of physical variation."""
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib.ticker import PercentFormatter
+"""Calibration sensitivity for the earlier uniform-derived profiles."""
 import numpy as np
 
+from plot_style import MARKERS, SERIES, STYLE, panel, percent, plt, save
 
-def plot(rows, path):
+
+@plt.rc_context(STYLE)
+def plot(rows, path, pdf=False):
     data = np.asarray(rows)
-    fig, axes = plt.subplots(1, 2, figsize=(11, 5.6), sharey=True)
-    fig.subplots_adjust(left=.09, right=.97, top=.74, bottom=.22, wspace=.1)
-    fig.text(.09, .915, "How accurate do the estimated flip rates have to be?",
-             fontsize=17, weight="bold", color="#152d44")
-    fig.text(.09, .85, "Relative reduction in logical error compared with majority decoding at a 12% mean flip rate", fontsize=11)
-    for ax, cv in zip(axes, (.50, .75)):
-        ax.set_title(f"Physical error rates with CV = {cv:.2f}", loc="left", fontsize=11)
-        ax.axhline(0, color="#303845", lw=1)
-        for d, color in zip((3, 5, 7, 9, 11), ("#aa481b", "#c88b16", "#168171", "#4267b5", "#423567")):
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.5), sharey=True)
+    fig.subplots_adjust(left=.105, right=.975, top=.79, bottom=.22, wspace=.095)
+    for ax, cv, letter in zip(axes, (.50, .75), "ab"):
+        panel(ax, letter, f"CV = {cv:.2f}")
+        ax.axhline(0, color=".35", lw=.9, ls=(0, (3, 3)))
+        for d, color, marker in zip((3, 5, 7, 9, 11), SERIES, MARKERS):
             group = data[(data[:, 0] == d) & (data[:, 1] == cv)]
             x, y, se = group[:, 2], group[:, 5], group[:, 6]
-            ax.plot(x, y, lw=2, color=color, label=f"d = {d}")
-            ax.fill_between(x, y-se, y+se, alpha=.13, color=color)
-        ax.set(xlim=(0, .99), ylim=(-.62, .9), xticks=[0,.25,.5,.75,.99])
-        ax.set_xlabel("Maximum relative error in each estimate", labelpad=7)
-        ax.spines[["right", "top"]].set_visible(False)
-        ax.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
-        ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
-        ax.grid(axis="y", alpha=.15)
-    axes[1].legend(ncol=3, loc="lower left", frameon=False, fontsize=9)
-    fig.text(.09,.055,"Negative values favour majority decoding. Shading shows one standard error across profiles.", fontsize=10)
-    fig.savefig(path, dpi=155)
-    plt.close(fig)
+            ax.errorbar(x*100, y, yerr=se, color=color, marker=marker,
+                        markevery=2, ms=4.6, capsize=2, elinewidth=.9,
+                        mfc="white", label=f"$d = {d}$")
+        ax.set(xlim=(-1.8,101), ylim=(-.63,.9), xticks=[0,25,50,75,99],
+               yticks=np.arange(-60,81,20)/100)
+        percent(ax)
+    axes[0].set_ylabel("Reduction in mean logical error")
+    axes[1].text(50, -.15, "Majority performs better below zero", ha="center",
+                 fontsize=11.5, color=".32")
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center",
+               ncol=5, bbox_to_anchor=(.54,1.015), columnspacing=1.8)
+    fig.supxlabel("Maximum relative error in the estimated rates (%)", y=.048, fontsize=14)
+    save(fig, path, pdf)

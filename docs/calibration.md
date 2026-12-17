@@ -26,7 +26,7 @@ $$
 M=\sum_i(1-2a_i)\log\frac{1-\hat p_i}{\hat p_i}.
 $$
 
-Majority fails on the second pattern, with contribution $B$. For negative $M$ the decoder selects the second pattern and fails on the first. At a tie the code keeps the majority decision. Summing over all pairs gives
+Majority fails on the second pattern, with contribution $B$. For negative $M$ the decoder selects the second pattern and fails on the first. The code retains majority for ties within the [numerical tolerance](derivation.md). Summing over all pairs gives
 
 $$
 P_L(p,\hat p)=\sum_a \left[B+(A-B)\mathbf{1}_{M<0}\right].
@@ -53,3 +53,5 @@ At the same distance and CV 0.75, the average improvement at 0.99 was 43.84%, al
 Run `python -m unittest -v` and `python calibration.py`. The tests compare the batched computation against the direct syndrome decoder at every distance, including estimates above 0.5. They also check a calibration reversal, an exact tie, uniform noise and a hand-calculated paired standard error. The workflow checks every output row and matches all 25 zero-bound controls against the corresponding distance results.
 
 This one-round model does not include correlated calibration errors, a common bias, calibration shot counts, drift, faulty checks or phase errors. The numerical results apply to the specified synthetic ensembles.
+
+In the [figure](../results/calibration.png) the bars give one paired standard error at each bound. The lines connect the computed points. To compare adjacent bounds formally one would also need to account for the shared random offsets.

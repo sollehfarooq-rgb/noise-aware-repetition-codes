@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from calibration_plot import plot
+from decoder import log_weights, tie_tolerance
 from distance import shape_groups
 
 MEAN = 0.12
@@ -32,10 +33,11 @@ def pair_masses(p):
 def errors(p, estimates):
     """Exact failure rate for every calibration in a batch."""
     fewer, more = pair_masses(p)
-    weights = np.log((1-estimates) / estimates)
+    weights = log_weights(estimates)
     margin = weights @ (1 - 2*pairs(len(p))).T
     # If the decision changes, we now fail on the other member of the pair.
-    return more.sum() + (margin < 0) @ (fewer - more)
+    switch = margin < -tie_tolerance(weights)[..., None]
+    return more.sum() + switch @ (fewer - more)
 
 
 def summarise(d, cv, bound, majority, rates):

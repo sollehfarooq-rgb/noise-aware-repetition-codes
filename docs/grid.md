@@ -80,3 +80,25 @@ The paired standard error of $R$ is the sample standard deviation of $B_j-(\bar 
 - [Monte Carlo](../results/grid/trials.csv) tests one profile per length at each of (0.12, 0.75) and (0.25, 0.50). Each receives one million independent physical error draws shared by the two decoders. Of the 20 individual 95% Wilson intervals, 19 contained the enumerated rate. For majority at length 5 and mean 12%, 8,898 failures were observed against 9,130 expected. The interval was 0.8716% to 0.9084%, below the exact 0.9130%. We retained this draw. The intervals are pointwise, and the decoders share trials. They are not a simultaneous guarantee.
 
 See the [data dictionary](../results/grid/README.md) and [reproduction instructions](../README.md).
+
+## Independent checks on the 150,000 convergence profiles
+
+For each profile we also calculate the distribution of the number of flips. Let $f_i(k)$ be the probability of exactly $k$ flips among the first $i$ qubits, starting with $f_0(0)=1$ and zero outside the allowed range. Conditioning on the last qubit gives
+
+$$
+f_i(k)=(1-p_i)f_{i-1}(k)+p_i f_{i-1}(k-1).
+$$
+
+[check_rates](../validate_grid.py) compares the sum above $d/2$ with the majority error from enumeration. For the other decoder it uses the [decision margin](derivation.md). If the margin is nonpositive, the two error rates must agree to rounding precision. Otherwise the gain must be at least the probability difference for the pair containing the $t=(d-1)/2$ most reliable qubits. This is a lower bound on the total gain. The tests also compare the decisions for individual syndromes with direct products of probabilities.
+
+![Mean logical errors and spread of individual reductions at 12% mean flip rate and CV 0.75](../results/grid/spread.png)
+
+At a mean rate of 12% and CV 0.75, each length uses 10,000 profiles. The horizontal lines in the right panel contain the central 80% of the individual reductions. They describe variation from one set of qubits to another. The standard errors below instead quantify sampling uncertainty in the estimated reduction in the mean.
+
+| Bit-flip distance | Majority | Maximum likelihood | Reduction in mean error | Paired standard error |
+|---|---:|---:|---:|---:|
+| 3 | 3.0099% | 1.9196% | 36.22% | 0.36 percentage points |
+| 5 | 0.9547% | 0.4832% | 49.38% | 0.23 percentage points |
+| 7 | 0.3174% | 0.1226% | 61.37% | 0.19 percentage points |
+| 9 | 0.1082% | 0.0326% | 69.86% | 0.16 percentage points |
+| 11 | 0.03750% | 0.00871% | 76.77% | 0.13 percentage points |

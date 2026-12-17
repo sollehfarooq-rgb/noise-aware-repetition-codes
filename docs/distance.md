@@ -38,3 +38,9 @@ python distance.py --reference reference.csv
 ```
 
 The comparison uses relative tolerance 1e-9 and absolute tolerance 1e-13. For a Python-only run, use `python distance.py`. Exact enumeration scales exponentially, so this sweep stops at 11.
+
+## Results at a mean flip probability of 12%
+
+![Mean logical error at CV 0.75 and relative decreases at four CVs for the uniform-derived profiles](../results/distance.png)
+
+The error bars in the right panel indicate one paired standard error. At length 11 and CV 0.75 the relative decrease was 81.05%. The corresponding result in the [Gaussian-derived sample](../results/grid/convergence.csv) was 76.77%. The uniform-derived profiles here were required to remain usable at a mean of 20%, which limits each rate at a mean of 12% to below 30%. Both the distribution and this restriction changed between studies, so the difference cannot be attributed to either one in isolation.

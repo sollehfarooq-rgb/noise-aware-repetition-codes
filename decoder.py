@@ -10,6 +10,33 @@ def syndrome(errors):
     return errors[..., :-1] ^ errors[..., 1:]
 
 
+def log_weights(p):
+    """Log odds in a form that also works for very small probabilities."""
+    return np.log1p(-p) - np.log(p)
+
+
+def tie_tolerance(weights):
+    # Two ways of adding the same log odds can differ by a few ulps.
+    scale = np.sum(np.abs(weights), axis=-1)
+    return 8 * np.finfo(float).eps * weights.shape[-1] * scale
+
+
+def decision_margin(rates):
+    """Largest cost of a majority correction minus its complement's cost.
+
+    Positive means at least one syndrome benefits from knowing the rates.
+    The final axis indexes qubits. The derivation requires positive weights.
+    """
+    p = np.asarray(rates, dtype=float)
+    if (p.ndim == 0 or p.shape[-1] < 3 or p.shape[-1] % 2 == 0
+            or not np.all((0 < p) & (p < .5))):
+        raise ValueError("Expected odd d >= 3 with physical rates in (0, 0.5)")
+    w = np.sort(log_weights(p), axis=-1)
+    k = p.shape[-1] // 2
+    margin = w[..., -k:].sum(axis=-1) - w[..., :-k].sum(axis=-1)
+    return np.where(np.abs(margin) <= tie_tolerance(w), 0., margin)
+
+
 def decode(s, rates=None):
     """Choose a correction from a syndrome or batch of syndromes."""
     s = np.asarray(s)
@@ -35,9 +62,9 @@ def decode(s, rates=None):
     if p.shape != (d,) or not np.all((0 < p) & (p < 1)):
         raise ValueError("Supply one rate strictly between 0 and 1 per qubit")
 
-    weights = np.log((1 - p) / p)
+    weights = log_weights(p)
     other = 1 - majority
-    switch = (other @ weights) < (majority @ weights)
+    switch = (majority - other) @ weights > tie_tolerance(weights)
     return np.where(switch[..., None], other, majority)
 
 
@@ -51,8 +78,9 @@ def failures(errors, calibration):
 def exact(p, calibration=None):
     """Sum probability mass over the errors each decoder gets wrong."""
     p = np.asarray(p, dtype=float)
-    if p.ndim != 1 or not np.all((0 < p) & (p < 0.5)):
-        raise ValueError("Expected a vector of independent rates in (0, 0.5)")
+    if (p.ndim != 1 or len(p) < 3 or len(p) % 2 == 0
+            or not np.all((0 < p) & (p < 0.5))):
+        raise ValueError("Expected odd d >= 3 with physical rates in (0, 0.5)")
     errors = np.array(list(product((0, 1), repeat=len(p))))
     mass = np.prod(np.where(errors, p, 1 - p), axis=1)
 

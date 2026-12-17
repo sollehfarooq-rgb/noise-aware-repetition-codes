@@ -2,11 +2,40 @@
 import numpy as np
 
 from benchmark import wilson
-from decoder import exact, failures
+from decoder import decision_margin, exact, failures
 from grid import COLUMNS, OUT, exact_batch, statistics, write
 from profiles import LENGTHS, normal_batch, boundary_batch, sample
 
 SEED = 20261217
+
+
+def check_rates(p, values):
+    """Check the convergence runs without constructing the error strings again."""
+    n, d = p.shape
+    count = np.zeros((n, d+1))
+    count[:, 0] = 1
+    for rate in p.T:
+        # To get k flips we had either k already or k-1 and one more flip.
+        prev = count
+        count = prev * (1-rate[:, None])
+        count[:, 1:] += prev[:, :-1] * rate[:, None]
+    majority, aware = values.T
+    np.testing.assert_allclose(majority, count[:, d//2+1:].sum(axis=1),
+                               rtol=1e-12, atol=0)
+
+    # The t least likely qubits to flip give the largest possible cost
+    # for a majority correction. Switching this one pair gives a lower bound.
+    rates = np.sort(p, axis=1)
+    k = d // 2
+    fewer = rates[:, :k].prod(axis=1) * (1-rates[:, k:]).prod(axis=1)
+    more = (1-rates[:, :k]).prod(axis=1) * rates[:, k:].prod(axis=1)
+    margin = decision_margin(p)
+    np.testing.assert_array_equal(margin > 0, more > fewer)
+    tolerance = 1e-12 * majority
+    if np.any(majority - aware + tolerance < np.maximum(0, more - fewer)):
+        raise ArithmeticError("Gain smaller than for a single syndrome")
+    if np.any((margin <= 0) & (abs(majority - aware) > tolerance)):
+        raise ArithmeticError("Gain when no decision can change")
 
 
 def convergence():
@@ -15,6 +44,7 @@ def convergence():
             rng = np.random.default_rng([SEED, d, round(100*m)])
             p, _, _ = sample(d, m, cv, 10_000, rng)
             values = exact_batch(p)
+            check_rates(p, values)
             for n in (100, 300, 1000, 5000, 10000):
                 yield [d, m, cv, n, *statistics(values[:n])]
 

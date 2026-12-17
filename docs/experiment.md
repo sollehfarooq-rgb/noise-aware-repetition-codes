@@ -22,7 +22,7 @@ With NumPy's default_rng seeded once at 20261215, draw 200,000 rows of three ind
 | 0.5 | 7,637 | 7,637 | 3.8185% | 3.8185% |
 | 1 | 6,601 | 2,021 | 3.3005% | 1.0105% |
 
-[Validation data](../results/validation.csv) includes exact probabilities, counts, estimates and 95% Wilson limits. For k failures in n shots, set $f=k/n$ and $z=1.95996398454$. The interval is
+[Validation data](../results/validation.csv) includes exact probabilities, counts, estimates and 95% [Wilson limits](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm). For k failures in n shots, set $f=k/n$ and $z=1.95996398454$. The interval is
 
 $$
 \frac{k+z^2/2 \pm z\sqrt{nf(1-f)+z^2/4}}{n+z^2}.
@@ -42,3 +42,7 @@ from decoder import exact
 p = [0.01, 0.15, 0.20]
 print(exact(p, calibration=p[::-1]))  # [0.0329 0.2]
 ```
+
+## Matched comparison added on 17 December
+
+The second panel of [the figure](../results/comparison.png) uses the rates $2\bar p-p_i$ calculated from each row of the original sweep. [figure.py](../figure.py) enumerates the eight error patterns again for these reflected rates. The dotted line in the first panel is a linear interpolation of the zero of the probability difference between patterns 011 and 100 in the two neighbouring rows. It applies only to this path. The [derivation](derivation.md) explains why there is no crossing in the second panel.
