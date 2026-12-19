@@ -34,7 +34,7 @@ The [derivation](docs/derivation.md) includes the syndrome table and a way to te
 
 ## How often does the correction change enough to matter?
 
-I used the coefficient of variation (CV), the population standard deviation of the flip probabilities divided by their mean, to compare sets of qubits at different mean error rates. Each set of probabilities was supplied to both decoders, and the logical error was calculated by summing over all possible error patterns.
+I used the coefficient of variation (CV), the population standard deviation of the flip probabilities divided by their mean, to compare sets of qubits at different mean error rates. I evaluated both decoders on the same set of probabilities each time, although only the maximum-likelihood decoder used them to decide which qubits to correct. I calculated the logical error rate by summing the probabilities of all the error patterns each decoder got wrong.
 
 ![Relative decrease in mean logical error and fraction of profiles improved for lengths 3 through 11. Hatching marks impossible combinations.](results/grid/heatmaps.png)
 
@@ -52,7 +52,17 @@ At 11 qubits and a CV of 0.50, an error bound of 80% still gave a 7.71% reductio
 
 This [calibration experiment](docs/calibration.md) used the [earlier sample of 300 profiles per nonzero CV and length](docs/distance.md). The crossover depends on the profiles and the assumed distribution of estimation errors.
 
-All rates here are synthetic. The model assumes independent bit flips and one round of perfect parity measurements. The distance shown in the figures refers to bit flips. A single phase flip can still cause a logical error.
+## Assumptions and limitations
+
+Going back to the first example, how would we know whether the parity of the first pair of qubits had actually changed or whether we had simply measured it incorrectly? Had none of the qubits flipped and the first measurement alone been wrong, we would have obtained the very same syndrome. For all five code lengths I assumed that every parity measurement was correct.
+
+I considered a single round of independent bit flips. I did not simulate the circuit used to measure the parities, so errors in the gates, crosstalk and leakage were left out. The distance quoted here refers only to bit flips, as a single phase flip can still cause a logical error.
+
+The 76.77% decrease at 11 qubits depends on how the probabilities were chosen. In fact, keeping the mean at 12% and the CV at 0.75, I obtained [81.05% in the earlier comparison](docs/distance.md). Both the way the probabilities were generated and the upper limit imposed on each of them differed. Even though every possible error pattern was accounted for, the averages are still estimates based on a finite sample of synthetic profiles. Neither figure tells us how much of an improvement we would see on a particular device.
+
+For the main comparison I assumed that the individual probabilities were known exactly. In the calibration experiment I varied the estimates independently, keeping the actual probabilities fixed. This leaves out any drift in the rates, a bias common to several qubits and the question of how many measurements we would need to estimate each rate.
+
+I stopped at 11 qubits as each additional qubit doubles the number of error patterns to be considered. This concerns the calculation of the logical error rate. I did not measure the time or memory required to decode a syndrome. These results do not establish a fault-tolerance threshold. I have not extrapolated the results to longer repetition codes or to surface codes.
 
 ## Reproducing the figures
 
